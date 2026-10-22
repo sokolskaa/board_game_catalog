@@ -31,8 +31,8 @@ class _SplashScreenState extends State<SplashScreen> {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Colors.blue.shade100,
-              Colors.blue.shade50,
+              Colors.white,
+              Colors.white,
               Colors.white,
             ],
             begin: Alignment.topCenter,
@@ -75,7 +75,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Track your board game sessions',
+              'Track every play, every victory',
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.grey.shade600,

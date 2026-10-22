@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/widgets/avatar.dart'; // Імпортуємо віджет аватарки
 
 class PlayersScreen extends StatefulWidget {
   const PlayersScreen({Key? key}) : super(key: key);
@@ -49,95 +50,98 @@ class _PlayersScreenState extends State<PlayersScreen> {
             ),
             const SizedBox(height: 16),
 
+            // Нижній блок із фоном 0xFFF4F8FC
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  // Блок Top Player
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1565C0),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          radius: 28,
-                          backgroundColor: Colors.white24,
-                          child: Icon(Icons.person, color: Colors.white, size: 32),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+              child: Container(
+                color: const Color(0xFFF4F8FC), // Задній фон
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  children: [
+                    // Блок Top Player з віджетом ProfileAvatar
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1565C0),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const ProfileAvatar(
+                            imagePath: 'assets/images/cat.jfif',
+                            size: 56,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: const [
+                                Text(
+                                  'Top Player',
+                                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'Anastasiia',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  '19 wins · 47 games',
+                                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: const [
                               Text(
-                                'Top Player',
-                                style: TextStyle(color: Colors.white70, fontSize: 11),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'Anastasiia',
+                                '40%',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 18,
+                                  fontSize: 22,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              SizedBox(height: 2),
                               Text(
-                                '19 wins · 47 games',
-                                style: TextStyle(color: Colors.white70, fontSize: 11),
+                                'Win Rate',
+                                style: TextStyle(color: Colors.white70, fontSize: 10),
                               ),
                             ],
                           ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: const [
-                            Text(
-                              '40%',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              'Win Rate',
-                              style: TextStyle(color: Colors.white70, fontSize: 10),
-                            ),
-                          ],
-                        ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Кнопки фільтрації (By Wins / By Played)
+                    Row(
+                      children: [
+                        _buildFilterChip('By Wins', isByWinsSelected, () {
+                          setState(() => isByWinsSelected = true);
+                        }),
+                        const SizedBox(width: 8),
+                        _buildFilterChip('By Played', !isByWinsSelected, () {
+                          setState(() => isByWinsSelected = false);
+                        }),
                       ],
                     ),
-                  ),
 
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 12),
 
-                  // Кнопки фільтрації (By Wins / By Played)
-                  Row(
-                    children: [
-                      _buildFilterChip('By Wins', isByWinsSelected, () {
-                        setState(() => isByWinsSelected = true);
-                      }),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('By Played', !isByWinsSelected, () {
-                        setState(() => isByWinsSelected = false);
-                      }),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Рейтинговий список гравців
-                  _buildPlayerRow('1', 'Alex Morgan', '19w  47g', '40%', 0.40),
-                  _buildPlayerRow('2', 'Jamie Kim', '12w  31g', '39%', 0.39),
-                  _buildPlayerRow('3', 'Sam Rivera', '9w  28g', '32%', 0.32),
-                  _buildPlayerRow('4', 'Riley Park', '7w  22g', '32%', 0.32),
-                  _buildPlayerRow('5', 'Jordan Taylor', '5w  18g', '28%', 0.28),
-                ],
+                    // Рейтинговий список гравців
+                    _buildPlayerRow('1', 'Anastasiia', '19w  47g', '40%', 0.40, imagePath: 'assets/images/cat.jfif'),
+                    _buildPlayerRow('2', 'Jamie Kim', '12w  31g', '39%', 0.39),
+                    _buildPlayerRow('3', 'Sam Rivera', '9w  28g', '32%', 0.32),
+                    _buildPlayerRow('4', 'Riley Park', '7w  22g', '32%', 0.32),
+                    _buildPlayerRow('5', 'Jordan Taylor', '5w  18g', '28%', 0.28),
+                  ],
+                ),
               ),
             ),
           ],
@@ -152,10 +156,10 @@ class _PlayersScreenState extends State<PlayersScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE3F2FD) : Colors.grey.shade100,
+          color: isSelected ? const Color(0xFFE3F2FD) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFF1565C0) : Colors.transparent,
+            color: isSelected ? const Color(0xFF1565C0) : Colors.grey.shade300,
           ),
         ),
         child: Text(
@@ -175,8 +179,9 @@ class _PlayersScreenState extends State<PlayersScreen> {
       String name,
       String stats,
       String winRateText,
-      double progress,
-      ) {
+      double progress, {
+        String? imagePath,
+      }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -198,10 +203,9 @@ class _PlayersScreenState extends State<PlayersScreen> {
               ),
             ),
           ),
-          const CircleAvatar(
-            radius: 20,
-            backgroundColor: Color(0xFFE0E0E0),
-            child: Icon(Icons.person, color: Colors.grey, size: 24),
+          ProfileAvatar(
+            imagePath: imagePath,
+            size: 40,
           ),
           const SizedBox(width: 12),
           Expanded(

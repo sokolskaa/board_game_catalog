@@ -14,6 +14,57 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool isSignIn = true;
 
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  final TextEditingController _signUpEmailController = TextEditingController();
+  final TextEditingController _signUpPasswordController = TextEditingController();
+  final TextEditingController _signUpConfirmPasswordController = TextEditingController();
+
+  final String _correctEmail = 'a@mail.com';
+  final String _correctPassword = '123456';
+
+  bool showError = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _signUpEmailController.dispose();
+    _signUpPasswordController.dispose();
+    _signUpConfirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  // Метод для очищення всіх полів і скидання помилок
+  void _clearFields() {
+    _emailController.clear();
+    _passwordController.clear();
+    _signUpEmailController.clear();
+    _signUpPasswordController.clear();
+    _signUpConfirmPasswordController.clear();
+    showError = false;
+  }
+
+  void _handleSignIn() {
+    final inputEmail = _emailController.text.trim();
+    final inputPassword = _passwordController.text;
+
+    if (inputEmail == _correctEmail && inputPassword == _correctPassword) {
+      setState(() {
+        showError = false;
+      });
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const MainNavigationScreen()),
+      );
+    } else {
+      setState(() {
+        showError = true;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -61,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    isSignIn ? 'Welcome back!' : 'Create your account',
+                    isSignIn ? 'Sign in to continue' : 'Create your account',
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.grey.shade600,
@@ -85,7 +136,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => setState(() => isSignIn = true),
+                              onTap: () {
+                                setState(() {
+                                  isSignIn = true;
+                                  _clearFields(); // Очищаємо поля при клику
+                                });
+                              },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
@@ -116,7 +172,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           Expanded(
                             child: GestureDetector(
-                              onTap: () => setState(() => isSignIn = false),
+                              onTap: () {
+                                setState(() {
+                                  isSignIn = false;
+                                  _clearFields(); // Очищаємо поля при клику
+                                });
+                              },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
@@ -172,17 +233,46 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildSignInForm() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CustomTextField(
+        CustomTextField(
+          controller: _emailController,
           hintText: 'Email address',
           prefixIcon: Icons.mail_outline,
+          hasError: showError,
         ),
         const SizedBox(height: 12),
-        const CustomTextField(
+        CustomTextField(
+          controller: _passwordController,
           hintText: 'Password',
           prefixIcon: Icons.lock_outline,
           isPassword: true,
+          hasError: showError,
         ),
+
+        if (showError) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: const [
+              Icon(
+                Icons.error,
+                color: Colors.red,
+                size: 16,
+              ),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Invalid email or password. Please try again.',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerRight,
@@ -209,13 +299,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 12),
         CustomButton(
           text: 'Sign In',
-          onPressed: () {
-            // Перехід на головну навігацію з нижнім баром
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const MainNavigationScreen()),
-            );
-          },
+          onPressed: _handleSignIn,
         ),
         const SizedBox(height: 20),
         Row(
@@ -236,7 +320,10 @@ class _LoginScreenState extends State<LoginScreen> {
           text: 'Sign Up',
           isOutlined: true,
           onPressed: () {
-            setState(() => isSignIn = false);
+            setState(() {
+              isSignIn = false;
+              _clearFields();
+            });
           },
         ),
       ],
@@ -246,18 +333,21 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildSignUpForm() {
     return Column(
       children: [
-        const CustomTextField(
+        CustomTextField(
+          controller: _signUpEmailController,
           hintText: 'Email address',
           prefixIcon: Icons.mail_outline,
         ),
         const SizedBox(height: 12),
-        const CustomTextField(
+        CustomTextField(
+          controller: _signUpPasswordController,
           hintText: 'Password',
           prefixIcon: Icons.lock_outline,
           isPassword: true,
         ),
         const SizedBox(height: 12),
-        const CustomTextField(
+        CustomTextField(
+          controller: _signUpConfirmPasswordController,
           hintText: 'Confirm password',
           prefixIcon: Icons.lock_outline,
           isPassword: true,
@@ -266,10 +356,10 @@ class _LoginScreenState extends State<LoginScreen> {
         CustomButton(
           text: 'Create Account',
           onPressed: () {
-            // Також переходить на головну навігацію з нижнім баром
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (context) => const MainNavigationScreen()),
+              MaterialPageRoute(
+                  builder: (context) => const MainNavigationScreen()),
             );
           },
         ),

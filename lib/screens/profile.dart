@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/widgets/avatar.dart';
 import 'auth_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -10,7 +11,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   String userName = 'Anastasiia';
-  String userEmail = 'anastasiia.sokolska@email.com';
+  String userEmail = 'a@mail.com';
 
   @override
   Widget build(BuildContext context) {
@@ -40,23 +41,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const Divider(height: 1),
 
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            // Верхній білий блок з профілем
+            Container(
+              color: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
                 children: [
-                  // Аватарка з кнопкою завантаження фото
+                  // Аватарка зі значком камери суто в профілі
                   Center(
                     child: Stack(
                       children: [
-                        Container(
-                          width: 84,
-                          height: 84,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.blue.shade50,
-                            border: Border.all(color: Colors.blue.shade100, width: 2),
-                          ),
-                          child: const Icon(Icons.person, size: 52, color: Colors.grey),
+                        const ProfileAvatar(
+                          imagePath: 'assets/images/cat.jfif',
+                          size: 84,
                         ),
                         Positioned(
                           bottom: 0,
@@ -65,9 +62,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             onTap: () => _showUploadPhotoSheet(context),
                             child: Container(
                               padding: const EdgeInsets.all(6),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF1565C0),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1565C0),
                                 shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
                               ),
                               child: const Icon(
                                 Icons.camera_alt,
@@ -83,7 +84,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 12),
 
-                  // Ім'я з кнопкою редагування та електронна пошта
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -107,112 +107,115 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Статистика (Games, Victories, Players)
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _buildProfileStat('47', 'Games'),
+                      const SizedBox(width: 24),
                       _buildProfileStat('19', 'Victories'),
+                      const SizedBox(width: 24),
                       _buildProfileStat('8', 'Players'),
                     ],
                   ),
-
-                  const SizedBox(height: 24),
-                  const Divider(height: 1),
-                  const SizedBox(height: 16),
-
-                  // Секція ACCOUNT
-                  Text(
-                    'ACCOUNT',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey.shade400,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Кнопка завантаження фото
-                  _buildMenuCard(
-                    icon: Icons.camera_alt_outlined,
-                    title: 'Upload Profile Photo',
-                    subtitle: 'Change your avatar',
-                    onTap: () => _showUploadPhotoSheet(context),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Кнопка зміни пароля
-                  _buildMenuCard(
-                    icon: Icons.lock_outline,
-                    title: 'Change Password',
-                    subtitle: 'Update your credentials',
-                    onTap: () => _showChangePasswordSheet(context),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Секція SESSION
-                  Text(
-                    'SESSION',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey.shade400,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Рожева кнопка Log Out
-                  InkWell(
-                    onTap: () => _showLogOutConfirmationDialog(context),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.red.shade100),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFEBEE),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(Icons.logout, color: Colors.red, size: 20),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Log Out',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Sign out of your account',
-                                  style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(Icons.chevron_right, color: Colors.grey.shade300, size: 20),
-                        ],
-                      ),
-                    ),
-                  ),
                 ],
+              ),
+            ),
+
+            // Нижня частина з блакитним фоном
+            Expanded(
+              child: Container(
+                color: const Color(0xFFF4F8FC),
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                  children: [
+                    Text(
+                      'ACCOUNT',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey.shade400,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    _buildMenuCard(
+                      icon: Icons.camera_alt_outlined,
+                      title: 'Upload Profile Photo',
+                      subtitle: 'Change your avatar',
+                      onTap: () => _showUploadPhotoSheet(context),
+                    ),
+                    const SizedBox(height: 10),
+
+                    _buildMenuCard(
+                      icon: Icons.lock_outline,
+                      title: 'Change Password',
+                      subtitle: 'Update your credentials',
+                      onTap: () => _showChangePasswordSheet(context),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    Text(
+                      'SESSION',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey.shade400,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    InkWell(
+                      onTap: () => _showLogOutConfirmationDialog(context),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.red.shade100),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFEBEE),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(Icons.logout, color: Colors.red, size: 20),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Log Out',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                      color: Colors.red,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Sign out of your account',
+                                    style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.chevron_right, color: Colors.grey.shade300, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -221,7 +224,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // 1. Модальне вікно зміни пароля (Change Password)
   void _showChangePasswordSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -311,7 +313,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // 2. Модальне вікно завантаження фото (Upload Photo)
   void _showUploadPhotoSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -356,7 +357,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // 3. Модальне вікно редагування імені
   void _showEditNameSheet(BuildContext context) {
     final controller = TextEditingController(text: userName);
     showModalBottomSheet(
@@ -418,7 +418,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // 4. Підтвердження виходу (Log Out)
   void _showLogOutConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -463,7 +462,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: ElevatedButton(
                         onPressed: () {
                           Navigator.pop(context);
-                          // Очищаємо весь стек навігації і повертаємо на екран авторизації
                           Navigator.pushAndRemoveUntil(
                             context,
                             MaterialPageRoute(builder: (context) => const LoginScreen()),

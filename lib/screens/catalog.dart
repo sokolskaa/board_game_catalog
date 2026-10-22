@@ -19,7 +19,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Заголовок та кнопка + Add
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Row(
@@ -45,7 +44,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ),
 
-            // Поле пошуку
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: TextField(
@@ -65,7 +63,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
             const SizedBox(height: 12),
 
-            // Горизонтальний список категорій
             SizedBox(
               height: 36,
               child: ListView.builder(
@@ -103,20 +100,54 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
             const SizedBox(height: 12),
 
-            // Сітка картки ігор (Компактні пропорції 0.98)
             Expanded(
-              child: GridView.count(
-                crossAxisCount: 2,
-                padding: const EdgeInsets.all(16),
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.98, // Збільшено співвідношення сторін, щоб зменшити висоту картки
-                children: [
-                  _buildGameCard('Catan', 'Strategy', '3–4p · ~90m', minP: '3', maxP: '4', duration: '90'),
-                  _buildGameCard('Ticket to Ride', 'Family', '2–5p · ~60m', minP: '2', maxP: '5', duration: '60'),
-                  _buildGameCard('Pandemic', 'Cooperative', '2–4p · ~75m', minP: '2', maxP: '4', duration: '75'),
-                  _buildGameCard('Azul', 'Abstract', '2–4p · ~45m', minP: '2', maxP: '4', duration: '45'),
-                ],
+              child: Container(
+                color: const Color(0xFFF4F8FC),
+                child: GridView.count(
+                  crossAxisCount: 2,
+                  padding: const EdgeInsets.all(16),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.2,
+                  children: [
+                    _buildGameCard(
+                      'Catan',
+                      'Strategy',
+                      '3–4p · ~90m',
+                      minP: '3',
+                      maxP: '4',
+                      duration: '90',
+                      imageUrl: null,
+                    ),
+                    _buildGameCard(
+                      'Ticket to Ride',
+                      'Family',
+                      '2–5p · ~60m',
+                      minP: '2',
+                      maxP: '5',
+                      duration: '60',
+                      imageUrl: null,
+                    ),
+                    _buildGameCard(
+                      'Pandemic',
+                      'Cooperative',
+                      '2–4p · ~75m',
+                      minP: '2',
+                      maxP: '4',
+                      duration: '75',
+                      imageUrl: null,
+                    ),
+                    _buildGameCard(
+                      'Azul',
+                      'Abstract',
+                      '2–4p · ~45m',
+                      minP: '2',
+                      maxP: '4',
+                      duration: '45',
+                      imageUrl: null,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -125,7 +156,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  // Побудова картки гри
   Widget _buildGameCard(
       String title,
       String genre,
@@ -133,6 +163,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         required String minP,
         required String maxP,
         required String duration,
+        String? imageUrl,
       }) {
     return Container(
       decoration: BoxDecoration(
@@ -142,18 +173,31 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Stack(
             children: [
               Container(
-                height: 80, // Зменшено з 90 для компактності
+                height: 85, // Оптимальна висота зображення
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
+                  color: const Color(0xFFE3F2FD),
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                  image: imageUrl != null
+                      ? DecorationImage(
+                    image: AssetImage(imageUrl),
+                    fit: BoxFit.cover,
+                  )
+                      : null,
                 ),
-                child: const Center(
-                  child: Icon(Icons.extension_outlined, size: 36, color: Color(0xFF1565C0)),
-                ),
+                child: imageUrl == null
+                    ? const Center(
+                  child: Icon(
+                    Icons.extension_outlined,
+                    size: 30,
+                    color: Color(0xFF1565C0),
+                  ),
+                )
+                    : null,
               ),
               Positioned(
                 top: 4,
@@ -162,10 +206,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   icon: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withOpacity(0.85),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.more_vert, size: 16, color: Colors.grey),
+                    child: const Icon(Icons.more_vert, size: 14, color: Colors.black87),
                   ),
                   onSelected: (value) {
                     if (value == 'edit') {
@@ -209,19 +253,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.all(8.0), // Оптимізовані відступи
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Colors.black87,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE3F2FD),
                     borderRadius: BorderRadius.circular(6),
@@ -231,14 +280,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     style: const TextStyle(
                       fontSize: 10,
                       color: Color(0xFF1565C0),
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   info,
-                  style: TextStyle(color: Colors.grey.shade500, fontSize: 10),
+                  style: TextStyle(color: Colors.grey.shade400, fontSize: 10),
                 ),
               ],
             ),
@@ -248,7 +297,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  // Викликається при натисканні на "+ Add" (всі поля порожні)
   void _showAddGameBottomSheet(BuildContext context) {
     _showGameFormBottomSheet(
       context,
@@ -257,11 +305,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
       minP: '',
       maxP: '',
       duration: '',
-      genre: null, // Порожній вибір за замовчуванням
+      genre: null,
     );
   }
 
-  // Універсальна нижня шторка для створення/редагування гри
   void _showGameFormBottomSheet(
       BuildContext context, {
         required bool isEdit,
@@ -359,7 +406,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: Colors.grey),
+                              borderSide: const BorderSide(color: Colors.grey),
                             ),
                           ),
                           items: const [
@@ -401,7 +448,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  // Діалог видалення гри
   void _showDeleteDialog(BuildContext context, {required String title}) {
     showDialog(
       context: context,

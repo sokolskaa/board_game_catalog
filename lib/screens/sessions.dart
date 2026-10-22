@@ -1,6 +1,24 @@
 import 'package:flutter/material.dart';
 import '../core/widgets/delete_confirmation_dialog.dart';
 
+class SessionModel {
+  final String id;
+  final String title;
+  final String dateDuration;
+  final List<String> players;
+  final String winner;
+  final String duration;
+
+  SessionModel({
+    required this.id,
+    required this.title,
+    required this.dateDuration,
+    required this.players,
+    required this.winner,
+    required this.duration,
+  });
+}
+
 class SessionsScreen extends StatefulWidget {
   final bool autoOpenLogModal;
 
@@ -26,6 +44,34 @@ class _SessionsScreenState extends State<SessionsScreen> {
     'Taylor S.',
   ];
 
+  // Динамічний список сесій у стані
+  List<SessionModel> sessions = [
+    SessionModel(
+      id: '1',
+      title: 'Ticket to Ride',
+      dateDuration: 'Sep 14, 2026 · 65m',
+      players: ['Casey L.', 'Jamie K.', 'Sam R.', 'Cordf D.', 'Dam R.'],
+      winner: 'Jamie K.',
+      duration: '65',
+    ),
+    SessionModel(
+      id: '2',
+      title: 'Catan',
+      dateDuration: 'Sep 17, 2026 · 95m',
+      players: ['Alex M.', 'Jamie K.', 'Sam R.', 'Riley P.'],
+      winner: 'Alex M.',
+      duration: '95',
+    ),
+    SessionModel(
+      id: '3',
+      title: 'Azul',
+      dateDuration: 'Sep 5, 2026 · 50m',
+      players: ['Alex M.', 'Riley P.'],
+      winner: 'Alex M.',
+      duration: '50',
+    ),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +87,12 @@ class _SessionsScreenState extends State<SessionsScreen> {
         );
       });
     }
+  }
+
+  void _deleteSession(String id) {
+    setState(() {
+      sessions.removeWhere((session) => session.id == id);
+    });
   }
 
   @override
@@ -83,102 +135,104 @@ class _SessionsScreenState extends State<SessionsScreen> {
               ),
             ),
 
-            // Блоки статистики
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE3F2FD).withOpacity(0.5),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: const [
-                          Text(
-                            '3',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1565C0),
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text('Total', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE3F2FD).withOpacity(0.5),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: const [
-                          Text(
-                            '3',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1565C0),
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text('This Month', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Logged Sessions',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Список сесій
+            // Нижній блок з фоном 0xFFF4F8FC
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  _buildSessionCard(
-                    title: 'Ticket to Ride',
-                    dateDuration: 'Sep 14, 2026 · 65m',
-                    players: const ['Casey L.', 'Jamie K.', 'Sam R.', 'Cordf D.', 'Dam R.'],
-                    winner: 'Jamie K.',
-                    duration: '65',
-                  ),
-                  _buildSessionCard(
-                    title: 'Catan',
-                    dateDuration: 'Sep 17, 2026 · 95m',
-                    players: const ['Alex M.', 'Jamie K.', 'Sam R.', 'Riley P.'],
-                    winner: 'Alex M.',
-                    duration: '95',
-                  ),
-                  _buildSessionCard(
-                    title: 'Azul',
-                    dateDuration: 'Sep 5, 2026 · 50m',
-                    players: const ['Alex M.', 'Riley P.'],
-                    winner: 'Alex M.',
-                    duration: '50',
-                  ),
-                ],
+              child: Container(
+                color: const Color(0xFFF4F8FC),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    // Блоки статистики з динамічним підрахунком
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.grey.shade200),
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    '${sessions.length}',
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF1565C0),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const Text('Total', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.grey.shade200),
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    '${sessions.length}',
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF1565C0),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const Text('This Month', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Logged Sessions',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Список сесій
+                    Expanded(
+                      child: sessions.isEmpty
+                          ? const Center(
+                        child: Text(
+                          'No sessions logged yet.',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      )
+                          : ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: sessions.length,
+                        itemBuilder: (context, index) {
+                          final session = sessions[index];
+                          return _buildSessionCard(session);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -187,13 +241,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
     );
   }
 
-  Widget _buildSessionCard({
-    required String title,
-    required String dateDuration,
-    required List<String> players,
-    required String winner,
-    required String duration,
-  }) {
+  Widget _buildSessionCard(SessionModel session) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
@@ -219,20 +267,20 @@ class _SessionsScreenState extends State<SessionsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                Text(session.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 const SizedBox(height: 4),
                 Row(
                   children: [
                     Icon(Icons.calendar_today_outlined, size: 12, color: Colors.grey.shade400),
                     const SizedBox(width: 4),
-                    Text(dateDuration, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                    Text(session.dateDuration, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
-                  children: players
+                  children: session.players
                       .map((p) => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
@@ -249,7 +297,10 @@ class _SessionsScreenState extends State<SessionsScreen> {
                     style: const TextStyle(fontSize: 11),
                     children: [
                       TextSpan(text: 'Winner: ', style: TextStyle(color: Colors.grey.shade500)),
-                      TextSpan(text: winner, style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
+                      TextSpan(
+                        text: session.winner,
+                        style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ),
                 ),
@@ -262,10 +313,10 @@ class _SessionsScreenState extends State<SessionsScreen> {
                 onTap: () => _showLogSessionBottomSheet(
                   context,
                   isEdit: true,
-                  title: title,
-                  duration: duration,
-                  winner: winner,
-                  initialPlayers: players,
+                  title: session.title,
+                  duration: session.duration,
+                  winner: session.winner,
+                  initialPlayers: session.players,
                 ),
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
@@ -280,7 +331,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
               ),
               const SizedBox(height: 8),
               InkWell(
-                onTap: () => _showDeleteDialog(context, title),
+                onTap: () => _showDeleteDialog(context, session),
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
                   width: 28,
@@ -326,15 +377,15 @@ class _SessionsScreenState extends State<SessionsScreen> {
     );
   }
 
-  void _showDeleteDialog(BuildContext context, String title) {
+  void _showDeleteDialog(BuildContext context, SessionModel session) {
     showDialog(
       context: context,
       builder: (context) {
         return DeleteConfirmationDialog(
           title: 'Delete Session?',
-          itemName: title,
+          itemName: session.title,
           onDelete: () {
-            Navigator.pop(context);
+            _deleteSession(session.id);
           },
         );
       },
@@ -499,7 +550,6 @@ class _SessionFormModalState extends State<_SessionFormModal> {
             ),
             const SizedBox(height: 12),
 
-            // ЕЛЕГАНТНА СЕКЦІЯ ГРАВЦІВ В ОДИНОМУ ТОНІ МАКЕТУ
             const Text('Players', style: TextStyle(fontSize: 12, color: Colors.grey)),
             const SizedBox(height: 8),
             Wrap(
@@ -543,7 +593,6 @@ class _SessionFormModalState extends State<_SessionFormModal> {
                   ),
                 )),
 
-                // Стильна кнопка "+" / "-"
                 InkWell(
                   onTap: () {
                     setState(() {
@@ -567,7 +616,6 @@ class _SessionFormModalState extends State<_SessionFormModal> {
               ],
             ),
 
-            // ПРЕМІУМ ПАНЕЛЬ ПОШУКУ (Біле тло, точна рамка, без брудних сірих відтінків)
             if (isPickerOpen) ...[
               const SizedBox(height: 12),
               Container(

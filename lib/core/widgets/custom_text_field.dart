@@ -4,6 +4,7 @@ class CustomTextField extends StatelessWidget {
   final String hintText;
   final IconData prefixIcon;
   final bool isPassword;
+  final bool hasError;
   final TextEditingController? controller;
 
   const CustomTextField({
@@ -11,6 +12,7 @@ class CustomTextField extends StatelessWidget {
     required this.hintText,
     required this.prefixIcon,
     this.isPassword = false,
+    this.hasError = false,
     this.controller,
   }) : super(key: key);
 
@@ -19,18 +21,38 @@ class CustomTextField extends StatelessWidget {
     return TextField(
       controller: controller,
       obscureText: isPassword,
+      obscuringCharacter: '*',
+      style: TextStyle(
+        color: hasError ? Colors.red.shade900 : Colors.black87,
+      ),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-        prefixIcon: Icon(prefixIcon, color: Colors.grey, size: 20),
-        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        prefixIcon: Icon(
+          prefixIcon,
+          color: hasError ? Colors.red : Colors.grey,
+        ),
+        suffixIcon: hasError
+            ? const Icon(
+          Icons.error,
+          color: Colors.red,
+        )
+            : null,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        filled: true,
+        fillColor: Colors.white,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(
+            color: hasError ? Colors.red : Colors.grey.shade300,
+            width: hasError ? 1.5 : 1.0,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF1565C0)),
+          borderSide: BorderSide(
+            color: hasError ? Colors.red : const Color(0xFF1565C0),
+            width: 1.5,
+          ),
         ),
       ),
     );
