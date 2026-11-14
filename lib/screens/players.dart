@@ -1,5 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../core/widgets/avatar.dart'; // Імпортуємо віджет аватарки
+import 'package:provider/provider.dart';
+import '../core/widgets/avatar.dart';
+import '../providers/sessions_provider.dart';
+import '../models/game_session.dart';
 
 class PlayersScreen extends StatefulWidget {
   const PlayersScreen({Key? key}) : super(key: key);
@@ -10,142 +14,164 @@ class PlayersScreen extends StatefulWidget {
 
 class _PlayersScreenState extends State<PlayersScreen> {
   bool isByWinsSelected = true;
+  String query = '';
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Заголовок
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Players',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.userChanges(),
+      initialData: FirebaseAuth.instance.currentUser,
+      builder: (context, snapshot) {
+        final user = snapshot.data;
+        final userName = user?.displayName ?? 'User';
+        final photo = user?.photoURL;
 
-            // Поле пошуку
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Search players...',
-                  hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                  prefixIcon: Icon(Icons.search, color: Colors.grey.shade400, size: 20),
-                  filled: true,
-                  fillColor: Colors.grey.shade100,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
+        final allStats = context.watch<SessionsProvider>().playerStats(
+          byWins: isByWinsSelected,
+          currentUserName: userName,
+        );
+        final stats = allStats
+            .where((s) => s.name.toLowerCase().contains(query.toLowerCase()))
+            .toList();
+
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: SafeArea(
+            child: Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Players',
+                        style: TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.bold)),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Нижній блок із фоном 0xFFF4F8FC
-            Expanded(
-              child: Container(
-                color: const Color(0xFFF4F8FC), // Задній фон
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  children: [
-                    // Блок Top Player з віджетом ProfileAvatar
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1565C0),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          const ProfileAvatar(
-                            imagePath: 'assets/images/cat.jfif',
-                            size: 56,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
-                                Text(
-                                  'Top Player',
-                                  style: TextStyle(color: Colors.white70, fontSize: 11),
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  'Anastasiia',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  '19 wins · 47 games',
-                                  style: TextStyle(color: Colors.white70, fontSize: 11),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: const [
-                              Text(
-                                '40%',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                'Win Rate',
-                                style: TextStyle(color: Colors.white70, fontSize: 10),
-                              ),
-                            ],
-                          ),
-                        ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: TextField(
+                    onChanged: (v) => setState(() => query = v),
+                    decoration: InputDecoration(
+                      hintText: 'Search players...',
+                      hintStyle:
+                      TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                      prefixIcon: Icon(Icons.search,
+                          color: Colors.grey.shade400, size: 20),
+                      filled: true,
+                      fillColor: Colors.grey.shade100,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
                       ),
                     ),
-
-                    const SizedBox(height: 16),
-
-                    // Кнопки фільтрації (By Wins / By Played)
-                    Row(
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: Container(
+                    color: const Color(0xFFF4F8FC),
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
                       children: [
-                        _buildFilterChip('By Wins', isByWinsSelected, () {
-                          setState(() => isByWinsSelected = true);
-                        }),
-                        const SizedBox(width: 8),
-                        _buildFilterChip('By Played', !isByWinsSelected, () {
-                          setState(() => isByWinsSelected = false);
+                        if (allStats.isNotEmpty)
+                          _buildTopPlayer(allStats.first, userName, photo),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            _buildFilterChip(
+                                'By Wins',
+                                isByWinsSelected,
+                                    () => setState(() => isByWinsSelected = true)),
+                            const SizedBox(width: 8),
+                            _buildFilterChip(
+                                'By Played',
+                                !isByWinsSelected,
+                                    () => setState(() => isByWinsSelected = false)),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        if (stats.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 24),
+                            child: Center(
+                              child: Text('No players found',
+                                  style: TextStyle(color: Colors.grey)),
+                            ),
+                          ),
+                        ...stats.map((s) {
+                          final actualRank = allStats.indexOf(s) + 1;
+                          final isMe = s.name == userName;
+                          return _buildPlayerRow(
+                            actualRank,
+                            isMe ? '${s.name} (You)' : s.name,
+                            '${s.wins} ${s.wins == 1 ? 'win' : 'wins'} · ${s.games} ${s.games == 1 ? 'game' : 'games'}',
+                            '${(s.winRate * 100).round()}%',
+                            s.winRate,
+                            imagePath: isMe ? photo : null,
+                          );
                         }),
                       ],
                     ),
-
-                    const SizedBox(height: 12),
-
-                    // Рейтинговий список гравців
-                    _buildPlayerRow('1', 'Anastasiia', '19w  47g', '40%', 0.40, imagePath: 'assets/images/cat.jfif'),
-                    _buildPlayerRow('2', 'Jamie Kim', '12w  31g', '39%', 0.39),
-                    _buildPlayerRow('3', 'Sam Rivera', '9w  28g', '32%', 0.32),
-                    _buildPlayerRow('4', 'Riley Park', '7w  22g', '32%', 0.32),
-                    _buildPlayerRow('5', 'Jordan Taylor', '5w  18g', '28%', 0.28),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTopPlayer(PlayerStat top, String userName, String? photo) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1565C0),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          ProfileAvatar(
+              imagePath: top.name == userName ? photo : null, size: 56),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isByWinsSelected ? 'Top Winner' : 'Most Active Player',
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+                const SizedBox(height: 2),
+                Text(top.name,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 2),
+                Text(
+                  '${top.wins} ${top.wins == 1 ? 'win' : 'wins'} · ${top.games} ${top.games == 1 ? 'game' : 'games'}',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('${(top.winRate * 100).round()}%',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold)),
+              const Text('Win Rate',
+                  style: TextStyle(color: Colors.white70, fontSize: 10)),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -175,16 +201,18 @@ class _PlayersScreenState extends State<PlayersScreen> {
   }
 
   Widget _buildPlayerRow(
-      String rank,
+      int rank,
       String name,
       String stats,
       String winRateText,
       double progress, {
         String? imagePath,
       }) {
+    final isTop3 = rank <= 3;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -192,38 +220,46 @@ class _PlayersScreenState extends State<PlayersScreen> {
       ),
       child: Row(
         children: [
-          SizedBox(
-            width: 20,
+          Container(
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isTop3 ? const Color(0xFFE3F2FD) : Colors.grey.shade100,
+              shape: BoxShape.circle,
+            ),
             child: Text(
-              rank,
+              '$rank',
               style: TextStyle(
-                color: Colors.grey.shade400,
+                color: isTop3 ? const Color(0xFF1565C0) : Colors.grey.shade600,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          ProfileAvatar(
-            imagePath: imagePath,
-            size: 40,
-          ),
+          const SizedBox(width: 10),
+          ProfileAvatar(imagePath: imagePath, size: 42),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-                const SizedBox(height: 2),
+                Text(name,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15)),
+                const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(Icons.emoji_events_outlined, size: 12, color: Colors.grey.shade400),
+                    Icon(Icons.emoji_events_outlined,
+                        size: 14, color: Colors.orange.shade400),
                     const SizedBox(width: 4),
                     Text(
                       stats,
-                      style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                      style: TextStyle(
+                        color: Colors.grey.shade700,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
@@ -233,23 +269,27 @@ class _PlayersScreenState extends State<PlayersScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              Text(winRateText,
+                  style: const TextStyle(
+                      color: Color(0xFF1565C0),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14)),
               Text(
-                winRateText,
-                style: const TextStyle(
-                  color: Color(0xFF1565C0),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                ),
+                'win rate',
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 10),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               SizedBox(
-                width: 50,
-                child: LinearProgressIndicator(
-                  value: progress,
-                  backgroundColor: Colors.blue.shade50,
-                  color: const Color(0xFF1565C0),
-                  minHeight: 4,
-                  borderRadius: BorderRadius.circular(2),
+                width: 56,
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    backgroundColor: Colors.blue.shade50,
+                    color: const Color(0xFF1565C0),
+                    minHeight: 5,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
               ),
             ],
