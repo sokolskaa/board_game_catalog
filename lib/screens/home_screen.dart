@@ -1,56 +1,66 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'profile.dart';
+import 'package:provider/provider.dart';
 import '../core/widgets/avatar.dart';
+import '../providers/sessions_provider.dart';
+import 'profile.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final Function(int, {bool openLogModal})? onNavigateToTab;
 
-  const HomeScreen({
-    Key? key,
-    this.onNavigateToTab,
-  }) : super(key: key);
+  const HomeScreen({Key? key, this.onNavigateToTab}) : super(key: key);
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  Future<void> _openProfile() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ProfileScreen()),
+    );
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    final name = user?.displayName ?? 'User';
+
+    final sessionsP = context.watch<SessionsProvider>();
+    final stats = sessionsP.playerStats(currentUserName: name);
+    final myStat = stats.where((s) => s.name == name).firstOrNull;
+    final myGames = myStat?.games ?? 0;
+    final totalWins = myStat?.wins ?? 0;
+    final winRate = myStat == null ? 0 : (myStat.winRate * 100).round();
+    final recent = sessionsP.sessions.take(5).toList();
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
             InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ProfileScreen(),
-                  ),
-                );
-              },
+              onTap: _openProfile,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Row(
                   children: [
-                    const ProfileAvatar(
-                      imagePath: 'assets/images/cat.jfif',
-                      size: 48,
-                    ),
+                    ProfileAvatar(imagePath: user?.photoURL, size: 48),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Good evening,',
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
-                          ),
-                          Text(
-                            'Anastasiia',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
-                          ),
+                        children: [
+                          const Text('Good evening,',
+                              style:
+                              TextStyle(color: Colors.grey, fontSize: 13)),
+                          Text(name,
+                              style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black87)),
                         ],
                       ),
                     ),
@@ -59,9 +69,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-
             const Divider(height: 1),
-
             Expanded(
               child: Container(
                 color: const Color(0xFFF4F8FC),
@@ -69,11 +77,11 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Блок статистики
                       Padding(
                         padding: const EdgeInsets.all(16.0),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 20, horizontal: 16),
                           decoration: BoxDecoration(
                             color: const Color(0xFF1565C0),
                             borderRadius: BorderRadius.circular(16),
@@ -81,75 +89,58 @@ class HomeScreen extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
-                              _buildStatItem('47', 'Total Games'),
-                              Container(height: 30, width: 1, color: Colors.white24),
-                              _buildStatItem('19', 'Victories'),
-                              Container(height: 30, width: 1, color: Colors.white24),
-                              _buildStatItem('40%', 'Win Rate'),
+                              _buildStatItem('$myGames', 'Total Games'),
+                              Container(
+                                  height: 30, width: 1, color: Colors.white24),
+                              _buildStatItem('$totalWins', 'Victories'),
+                              Container(
+                                  height: 30, width: 1, color: Colors.white24),
+                              _buildStatItem('$winRate%', 'Win Rate'),
                             ],
                           ),
                         ),
                       ),
-
-
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 4.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Recent Sessions',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                if (onNavigateToTab != null) {
-                                  onNavigateToTab!(2);
-                                }
-                              },
-                              child: const Text(
-                                'See all',
+                            const Text('Recent Sessions',
                                 style: TextStyle(
-                                  color: Color(0xFF1565C0),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                                    fontSize: 18, fontWeight: FontWeight.bold)),
+                            TextButton(
+                              onPressed: () => widget.onNavigateToTab?.call(2),
+                              child: const Text('See all',
+                                  style: TextStyle(
+                                      color: Color(0xFF1565C0),
+                                      fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
                       ),
-
                       SizedBox(
                         height: 200,
-                        child: ListView(
+                        child: sessionsP.isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : recent.isEmpty
+                            ? const Center(
+                            child: Text('No sessions yet',
+                                style: TextStyle(color: Colors.grey)))
+                            : ListView.builder(
                           scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          children: [
-                            _buildSessionCard(
-                              context,
-                              title: 'Catan',
-                              details: 'Sep 17 · 4p',
-                              winner: 'Alex M.',
-                              players: const ['Alex M.', 'Jamie K.', 'Sam R.', 'Riley P.'],
-                              duration: '95',
-                            ),
-                            _buildSessionCard(
-                              context,
-                              title: 'Ticket to Ride',
-                              details: 'Sep 14 · 3p',
-                              winner: 'Jamie K.',
-                              players: const ['Jamie K.', 'Sam R.', 'Casey L.'],
-                              duration: '65',
-                            ),
-                            _buildSessionCard(
-                              context,
-                              title: 'Pandemic',
-                              details: 'Sep 10 · 2p',
-                              winner: 'Sam R.',
-                              players: const ['Alex M.', 'Riley P.'],
-                              duration: '80',
-                            ),
-                          ],
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16),
+                          itemCount: recent.length,
+                          itemBuilder: (context, i) {
+                            final s = recent[i];
+                            return _buildSessionCard(
+                              title: s.gameTitle,
+                              details:
+                              '${s.dateText} · ${s.players.length}p',
+                              winner: s.winner,
+                            );
+                          },
                         ),
                       ),
                       const SizedBox(height: 18),
@@ -161,13 +152,8 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
       ),
-
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          if (onNavigateToTab != null) {
-            onNavigateToTab!(2, openLogModal: true);
-          }
-        },
+        onPressed: () => widget.onNavigateToTab?.call(2, openLogModal: true),
         backgroundColor: const Color(0xFF1565C0),
         child: const Icon(Icons.add, color: Colors.white),
       ),
@@ -177,37 +163,25 @@ class HomeScreen extends StatelessWidget {
   Widget _buildStatItem(String value, String label) {
     return Column(
       children: [
-        Text(
-          value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white70, fontSize: 11),
-        ),
+        Text(label,
+            style: const TextStyle(color: Colors.white70, fontSize: 11)),
       ],
     );
   }
 
-  Widget _buildSessionCard(
-      BuildContext context, {
-        required String title,
-        required String details,
-        required String winner,
-        required List<String> players,
-        required String duration,
-      }) {
+  Widget _buildSessionCard({
+    required String title,
+    required String details,
+    required String winner,
+  }) {
     return GestureDetector(
-      onTap: () {
-        if (onNavigateToTab != null) {
-          onNavigateToTab!(2);
-        }
-      },
+      onTap: () => widget.onNavigateToTab?.call(2),
       child: Container(
         width: 150,
         margin: const EdgeInsets.only(right: 12, bottom: 8),
@@ -241,27 +215,28 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  Text(title,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 13),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
-                  Text(details, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                  Text(details,
+                      style:
+                      TextStyle(color: Colors.grey.shade500, fontSize: 11)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.emoji_events, size: 14, color: Colors.orange),
+                      const Icon(Icons.emoji_events,
+                          size: 14, color: Colors.orange),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           winner,
                           style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.orange,
-                            fontWeight: FontWeight.w600,
-                          ),
+                              fontSize: 11,
+                              color: Colors.orange,
+                              fontWeight: FontWeight.w600),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
