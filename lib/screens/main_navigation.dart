@@ -26,7 +26,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget build(BuildContext context) {
     final List<Widget> screens = [
       HomeScreen(onNavigateToTab: _onNavigateToTab),
-      const CatalogScreen(),
+      CatalogScreen(),
       SessionsScreen(autoOpenLogModal: _autoOpenLogModal),
       const PlayersScreen(),
     ];
