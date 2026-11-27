@@ -331,7 +331,7 @@ class _SessionFormModalState extends State<_SessionFormModal> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final dur = int.tryParse(durationCtrl.text);
     if (selectedTitle == null ||
         dur == null ||
@@ -340,25 +340,23 @@ class _SessionFormModalState extends State<_SessionFormModal> {
       setState(() => error = 'Заповніть усі поля та оберіть мінімум 2 гравців');
       return;
     }
-
-    // Гарантуємо, що поточний користувач точно записаний у гравцях
-    final finalPlayers = List<String>.from(selectedPlayers);
-    if (!finalPlayers.contains(_currentUserName)) {
-      finalPlayers.insert(0, _currentUserName);
-    }
-
     final s = GameSession(
       id: widget.session?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       gameTitle: selectedTitle!,
       date: selectedDate,
       duration: dur,
-      players: finalPlayers,
+      players: selectedPlayers,
       winner: selectedWinner!,
-      scores: scoresCtrl.text.trim(),
+      scores: scoresCtrl.text,
     );
     final p = context.read<SessionsProvider>();
-    isEdit ? p.update(s) : p.add(s);
-    Navigator.pop(context);
+    final ok = isEdit ? await p.update(s) : await p.add(s);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context);
+    } else {
+      setState(() => error = p.error);
+    }
   }
 
   InputDecoration _dec(String hint) => InputDecoration(

@@ -297,7 +297,7 @@ class _GameFormModalState extends State<_GameFormModal> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final min = int.tryParse(minP.text);
     final max = int.tryParse(maxP.text);
     final dur = int.tryParse(duration.text);
@@ -322,8 +322,13 @@ class _GameFormModalState extends State<_GameFormModal> {
     );
 
     final p = context.read<GamesProvider>();
-    isEdit ? p.update(game) : p.add(game);
-    Navigator.pop(context);
+    final ok = isEdit ? await p.update(game) : await p.add(game);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context);
+    } else {
+      setState(() => error = p.error);
+    }
   }
 
   InputDecoration _dec(String hint) => InputDecoration(
