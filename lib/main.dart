@@ -16,6 +16,10 @@ import 'screens/splash_screen.dart';
 import 'data/games_repository.dart';
 import 'data/sessions_repository.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'data/storage_repository.dart';
+import 'providers/storage_provider.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
@@ -32,6 +36,11 @@ Future<void> main() async {
 
   final prefs = await SharedPreferences.getInstance();
 
+  await Supabase.initialize(
+    url: 'https://utgcebvgvccnwtwaostk.supabase.co',
+    anonKey: 'sb_publishable_R9KNpkBrtTZ4dIWW_R-AVg_jKlTEGFr',
+  );
+
   runApp(
     MultiProvider(
       providers: [
@@ -39,6 +48,9 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
         ChangeNotifierProvider(create: (_) => GamesProvider(FirestoreGamesRepository())..load()),
         ChangeNotifierProvider(create: (_) => SessionsProvider(FirestoreSessionsRepository())..load()),
+        ChangeNotifierProvider(
+          create: (_) => StorageProvider(SupabaseStorageRepository(), AuthRepository()),
+        ),
       ],
       child: const MyApp(),
     ),

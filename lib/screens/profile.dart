@@ -10,6 +10,10 @@ import '../models/game_session.dart';
 import '../providers/sessions_provider.dart';
 import 'auth_screen.dart';
 
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import '../providers/storage_provider.dart';
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
 
@@ -385,6 +389,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     confirmCtrl.dispose();
   }
 
+  Future<void> _pickAndUpload() async {
+    final picked = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, maxWidth: 1024, imageQuality: 85);
+    if (picked == null || !mounted) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    final storage = context.read<StorageProvider>();
+    final ok = await storage.uploadAvatar(uid, File(picked.path));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(ok ? 'Photo updated' : (storage.error ?? 'Upload failed'))),
+    );
+  }
+
   void _showUploadPhotoSheet(BuildContext parentContext, String? currentPhoto) {
     showModalBottomSheet(
       context: parentContext,
@@ -434,6 +453,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   );
                 }).toList(),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    _pickAndUpload();
+                  },
+                  icon: const Icon(Icons.photo_library_outlined, color: Color(0xFF1565C0)),
+                  label: const Text('Choose from gallery',
+                      style: TextStyle(color: Color(0xFF1565C0), fontWeight: FontWeight.bold)),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    side: BorderSide(color: Colors.blue.shade200),
+                  ),
+                ),
               ),
               const SizedBox(height: 12),
             ],
