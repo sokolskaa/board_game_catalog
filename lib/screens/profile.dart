@@ -8,7 +8,6 @@ import '../core/widgets/custom_text_field.dart';
 import '../data/auth_repository.dart';
 import '../models/game_session.dart';
 import '../providers/sessions_provider.dart';
-import '../providers/settings_provider.dart';
 import 'auth_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -184,58 +183,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           title: 'Change Password',
                           subtitle: 'Update your credentials',
                           onTap: () => _showChangePasswordSheet(context),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          'PREFERENCES',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.grey.shade400,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.grey.shade200),
-                          ),
-                          child: Consumer<SettingsProvider>(
-                            builder: (context, settings, _) => SwitchListTile(
-                              secondary: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE3F2FD),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(
-                                  Icons.notifications_none,
-                                  color: Color(0xFF1565C0),
-                                  size: 20,
-                                ),
-                              ),
-                              title: const Text(
-                                'Notifications',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              subtitle: Text(
-                                'Remind me about game nights',
-                                style: TextStyle(
-                                  color: Colors.grey.shade400,
-                                  fontSize: 11,
-                                ),
-                              ),
-                              value: settings.notificationsEnabled,
-                              activeColor: const Color(0xFF1565C0),
-                              onChanged: (v) => settings.setNotifications(v),
-                            ),
-                          ),
                         ),
                         const SizedBox(height: 20),
                         Text(

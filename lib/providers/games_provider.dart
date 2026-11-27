@@ -24,7 +24,7 @@ class GamesProvider extends ChangeNotifier {
   Future<void> load() async {
     isLoading = true;
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 600)); // імітація завантаження
+    await Future.delayed(const Duration(milliseconds: 600));
     final raw = _prefs.getString(_key);
     _games
       ..clear()
