@@ -13,6 +13,8 @@ import 'providers/sessions_provider.dart';
 import 'providers/settings_provider.dart';
 import 'data/auth_repository.dart';
 import 'screens/splash_screen.dart';
+import 'data/games_repository.dart';
+import 'data/sessions_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,8 +37,8 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthRepository())),
         ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
-        ChangeNotifierProvider(create: (_) => GamesProvider(prefs)..load()),
-        ChangeNotifierProvider(create: (_) => SessionsProvider(prefs)..load()),
+        ChangeNotifierProvider(create: (_) => GamesProvider(FirestoreGamesRepository())..load()),
+        ChangeNotifierProvider(create: (_) => SessionsProvider(FirestoreSessionsRepository())..load()),
       ],
       child: const MyApp(),
     ),

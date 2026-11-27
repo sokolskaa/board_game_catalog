@@ -1,15 +1,14 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../data/games_repository.dart';
 import '../models/game.dart';
 
 class GamesProvider extends ChangeNotifier {
-  GamesProvider(this._prefs);
-  final SharedPreferences _prefs;
-  static const _key = 'games';
+  GamesProvider(this._repo);
+  final GamesRepository _repo;
 
   final List<Game> _games = [];
   bool isLoading = false;
+  String? error;
   String query = '';
   String category = 'All';
 
@@ -21,43 +20,46 @@ class GamesProvider extends ChangeNotifier {
 
   List<Game> get all => List.unmodifiable(_games);
 
+  void setQuery(String v) { query = v; notifyListeners(); }
+  void setCategory(String v) { category = v; notifyListeners(); }
+
   Future<void> load() async {
     isLoading = true;
+    error = null;
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 600));
-    final raw = _prefs.getString(_key);
-    _games
-      ..clear()
-      ..addAll(raw == null
-          ? _seed
-          : (jsonDecode(raw) as List).map((e) => Game.fromJson(e)).toList());
+    try {
+      final list = await _repo.getGames();
+      _games
+        ..clear()
+        ..addAll(list);
+    } catch (_) {
+      error = 'Не вдалося завантажити ігри';
+    }
     isLoading = false;
     notifyListeners();
   }
 
-  Future<void> _save() =>
-      _prefs.setString(_key, jsonEncode(_games.map((g) => g.toJson()).toList()));
+  Future<bool> _run(Future<void> Function() action, void Function() apply) async {
+    error = null;
+    try {
+      await action();
+      apply();
+      notifyListeners();
+      return true;
+    } catch (_) {
+      error = 'Не вдалося зберегти зміни';
+      notifyListeners();
+      return false;
+    }
+  }
 
-  void setQuery(String v) { query = v; notifyListeners(); }
-  void setCategory(String v) { category = v; notifyListeners(); }
+  Future<bool> add(Game g) => _run(() => _repo.addGame(g), () => _games.add(g));
 
-  Future<void> add(Game g) async { _games.add(g); notifyListeners(); await _save(); }
-
-  Future<void> update(Game g) async {
+  Future<bool> update(Game g) => _run(() => _repo.updateGame(g), () {
     final i = _games.indexWhere((e) => e.id == g.id);
-    if (i != -1) { _games[i] = g; notifyListeners(); await _save(); }
-  }
+    if (i != -1) _games[i] = g;
+  });
 
-  Future<void> remove(String id) async {
-    _games.removeWhere((g) => g.id == id);
-    notifyListeners();
-    await _save();
-  }
-
-  static final _seed = [
-    Game(id: '1', title: 'Catan', genre: 'Strategy', minPlayers: 3, maxPlayers: 4, duration: 90),
-    Game(id: '2', title: 'Ticket to Ride', genre: 'Family', minPlayers: 2, maxPlayers: 5, duration: 60),
-    Game(id: '3', title: 'Pandemic', genre: 'Cooperative', minPlayers: 2, maxPlayers: 4, duration: 75),
-    Game(id: '4', title: 'Azul', genre: 'Abstract', minPlayers: 2, maxPlayers: 4, duration: 45),
-  ];
+  Future<bool> remove(String id) =>
+      _run(() => _repo.deleteGame(id), () => _games.removeWhere((g) => g.id == id));
 }

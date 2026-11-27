@@ -7,6 +7,8 @@ import 'forgot_password.dart';
 import '../providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
+import '../providers/games_provider.dart';
+import '../providers/sessions_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -34,6 +36,8 @@ class _LoginScreenState extends State<LoginScreen> {
     super.initState();
     _emailController.text = context.read<SettingsProvider>().lastEmail;
   }
+
+  @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
@@ -62,6 +66,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!ok || !mounted) return;
     await context.read<SettingsProvider>().saveLastEmail(email);
     if (!mounted) return;
+    context.read<GamesProvider>().load();
+    context.read<SessionsProvider>().load();
     Navigator.pushReplacement(
         context, MaterialPageRoute(builder: (_) => const MainNavigationScreen()));
   }
@@ -73,6 +79,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!ok || !mounted) return;
     await context.read<SettingsProvider>().saveLastEmail(email);
     if (!mounted) return;
+    context.read<GamesProvider>().load();
+    context.read<SessionsProvider>().load();
     Navigator.pushReplacement(
         context, MaterialPageRoute(builder: (_) => const MainNavigationScreen()));
   }

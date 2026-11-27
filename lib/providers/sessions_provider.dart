@@ -1,15 +1,14 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../data/sessions_repository.dart';
 import '../models/game_session.dart';
 
 class SessionsProvider extends ChangeNotifier {
-  SessionsProvider(this._prefs);
-  final SharedPreferences _prefs;
-  static const _key = 'sessions';
+  SessionsProvider(this._repo);
+  final SessionsRepository _repo;
 
   final List<GameSession> _sessions = [];
   bool isLoading = false;
+  String? error;
 
   List<GameSession> get sessions {
     final list = [..._sessions];
@@ -61,68 +60,42 @@ class SessionsProvider extends ChangeNotifier {
 
   Future<void> load() async {
     isLoading = true;
+    error = null;
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 600));
-    final raw = _prefs.getString(_key);
-    _sessions
-      ..clear()
-      ..addAll(raw == null
-          ? _seed
-          : (jsonDecode(raw) as List)
-          .map((e) => GameSession.fromJson(e))
-          .toList());
+    try {
+      final list = await _repo.getSessions();
+      _sessions
+        ..clear()
+        ..addAll(list);
+    } catch (_) {
+      error = 'Не вдалося завантажити сесії';
+    }
     isLoading = false;
     notifyListeners();
   }
 
-  Future<void> _save() =>
-      _prefs.setString(_key, jsonEncode(_sessions.map((s) => s.toJson()).toList()));
-
-  Future<void> add(GameSession s) async {
-    _sessions.add(s);
-    notifyListeners();
-    await _save();
-  }
-
-  Future<void> update(GameSession s) async {
-    final i = _sessions.indexWhere((e) => e.id == s.id);
-    if (i != -1) {
-      _sessions[i] = s;
+  Future<bool> _run(Future<void> Function() action, void Function() apply) async {
+    error = null;
+    try {
+      await action();
+      apply();
       notifyListeners();
-      await _save();
+      return true;
+    } catch (_) {
+      error = 'Не вдалося зберегти зміни';
+      notifyListeners();
+      return false;
     }
   }
 
-  Future<void> remove(String id) async {
-    _sessions.removeWhere((s) => s.id == id);
-    notifyListeners();
-    await _save();
-  }
+  Future<bool> add(GameSession s) =>
+      _run(() => _repo.addSession(s), () => _sessions.add(s));
 
-  static final _seed = [
-    GameSession(
-      id: '1',
-      gameTitle: 'Ticket to Ride',
-      date: DateTime(2026, 9, 14),
-      duration: 65,
-      players: ['Anastasiia', 'Jamie K.', 'Sam R.'],
-      winner: 'Jamie K.',
-    ),
-    GameSession(
-      id: '2',
-      gameTitle: 'Catan',
-      date: DateTime(2026, 9, 17),
-      duration: 95,
-      players: ['Anastasiia', 'Jamie K.', 'Sam R.', 'Riley P.'],
-      winner: 'Anastasiia',
-    ),
-    GameSession(
-      id: '3',
-      gameTitle: 'Azul',
-      date: DateTime(2026, 9, 5),
-      duration: 50,
-      players: ['Anastasiia', 'Riley P.'],
-      winner: 'Anastasiia',
-    ),
-  ];
+  Future<bool> update(GameSession s) => _run(() => _repo.updateSession(s), () {
+    final i = _sessions.indexWhere((e) => e.id == s.id);
+    if (i != -1) _sessions[i] = s;
+  });
+
+  Future<bool> remove(String id) => _run(
+          () => _repo.deleteSession(id), () => _sessions.removeWhere((s) => s.id == id));
 }
